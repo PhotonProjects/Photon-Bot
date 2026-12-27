@@ -1,0 +1,11 @@
+services:
+  photon-bot:
+    build: .
+    image: photon-bot
+    container_name: photon-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      # Edit the rules without rebuilding the image.
+      - ./rules.md:/bot/rules.md:ro
