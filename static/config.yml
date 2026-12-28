@@ -2,17 +2,26 @@
 
 main_guild: 1586800170887151799
 emojis:
-  rulebooktitle: "<:rulebooktitle:1586892986216878140>"
+  rule_book_title: "<:rulebooktitle:1586892986216878140>"
   plus: "<:plus:1586895274423492679>"
   minus: "<:minus:1586895298410717326>"
+  x: "<:x_:1587150170624229550>"
+logs:
+  beta_testing_application_closed:
+    color: danger
+    title: "Beta testing application closed"
+    emoji: x
+    description: "Was closed by <@{}>.\n\nTranscript **above** ↑."
 channels: 
   welcome: 1586837528500109424
+  logs: 1587142452417003781
 categories:
-  beta: 1586837788471468102
+  beta: 1587100225913487410
 roles:
   maintainer: 1586816140070494361
   staff: 1586816140070494361
 colors:
-  primary: 0x8A38F5
+  primary: "8A38F5"
+  danger: "FB4B4D"
 files:
   rules: "{}/static/rules.md"

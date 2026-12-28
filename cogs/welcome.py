@@ -5,7 +5,7 @@ import logging
 import discord
 from discord.ext import commands
 
-from config import CONFIG
+from config import CONFIG, Channels, Emojis
 
 logger = logging.getLogger("photon.welcome")
 
@@ -15,9 +15,9 @@ class Welcome(commands.Cog):
         self.bot = bot
 
     async def _announce(self, guild: discord.Guild, message: str) -> None:
-        channel = guild.get_channel(CONFIG.channels.welcome)
+        channel = guild.get_channel(CONFIG.channels[Channels.WELCOME])
         if not isinstance(channel, discord.TextChannel):
-            logger.error("Welcome channel %s not found", CONFIG.channels.welcome)
+            logger.error("Welcome channel %s not found", CONFIG.channels[Channels.WELCOME])
             return
         try:
             await channel.send(message)
@@ -26,11 +26,11 @@ class Welcome(commands.Cog):
 
     @commands.Cog.listener()
     async def on_member_join(self, member: discord.Member) -> None:
-        await self._announce(member.guild, f"{CONFIG.emojis.plus} {member.mention} joined the server.")
+        await self._announce(member.guild, f"{CONFIG.emojis[Emojis.PLUS]} {member.mention} joined the server.")
 
     @commands.Cog.listener()
     async def on_member_remove(self, member: discord.Member) -> None:
-        await self._announce(member.guild, f"{CONFIG.emojis.minus} **{member.name}** left the server.")
+        await self._announce(member.guild, f"{CONFIG.emojis[Emojis.MINUS]} **{member.name}** left the server.")
 
 
 async def setup(bot: commands.Bot) -> None:

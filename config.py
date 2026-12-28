@@ -6,30 +6,44 @@ right away, with every offending variable named at once, rather than failing
 later in the middle of a command.
 """
 
+from yaml import BaseLoader
+from typing_extensions import Dict, Annotated
 import os
 from pathlib import Path
-import mashumaro.codecs.yaml as yaml_codec
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict
+from enum import Enum
+import yaml
+from pydantic import TypeAdapter, BeforeValidator
+import discord
 
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent
 
-@dataclass
-class Emojis:
-    rulebooktitle: str
-    plus: str
-    minus: str
+class Colors(str, Enum):
+    PRIMARY = "primary"
+    DANGER = "danger"
 
-@dataclass
-class Channels:
-    welcome: int
+class LogTemplates(str, Enum):
+    BETA_TESTING_APPLICATION_CLOSED = "beta_testing_application_closed"
 
-@dataclass
-class Categories:
-    beta: int
+class Emojis(str, Enum):
+    RULE_BOOK_TITLE = "rule_book_title"
+    PLUS = "plus"
+    MINUS = "minus"
+    X = "x"
+
+class Channels(str, Enum):
+    WELCOME = "welcome"
+    LOGS = "logs"
+
+class Categories(str, Enum):
+    BETA = "beta"
+
+class Roles(str, Enum):
+    MAINTAINER = "maintainer"
+    STAFF = "staff"
 
 @dataclass
 class Files:
@@ -40,25 +54,27 @@ class Files:
         super().__init__()
 
 @dataclass
-class Colors:
-    primary: int
+class Log:
+    color: str
+    title: str
+    emoji: Emojis
+    description: str
 
 # ---
 
-@dataclass
-class Roles:
-    maintainer: int
-    staff: int
+def convert_hex(value: str) -> int:
+    return int(value, 16)
 
 @dataclass
 class Config:
     main_guild: int
-    emojis: Emojis
-    channels: Channels
-    categories: Categories
-    roles: Roles
-    colors: Colors
     files: Files
+    emojis: Dict[Emojis, str] = field(default_factory=lambda: dict.fromkeys(Emojis, 0))
+    channels: Dict[Channels, int] = field(default_factory=lambda: dict.fromkeys(Channels, 0))
+    categories: Dict[Categories, int] = field(default_factory=lambda: dict.fromkeys(Categories, 0))
+    roles: Dict[Roles, int] = field(default_factory=lambda: dict.fromkeys(Roles, 0))
+    colors: Dict[Colors, Annotated[int, BeforeValidator(convert_hex)]] = field(default_factory=lambda: dict.fromkeys(Colors, 0))
+    logs: Dict[LogTemplates, Log] = field(default_factory=lambda: dict.fromkeys(LogTemplates, 0))
 
 class ConfigError(RuntimeError):
     """Raised when required environment variables are missing or invalid."""
@@ -87,6 +103,8 @@ if _errors:
 # ---
 
 with open(CONFIG_FILE, "r", encoding="UTF-8") as f:
-    config = yaml_codec.decode(f, Config)
+    config_json = yaml.load(f, BaseLoader)
 
-CONFIG = config
+CONFIG = TypeAdapter(Config).validate_python(config_json)
+
+print(CONFIG.colors[Colors.PRIMARY])

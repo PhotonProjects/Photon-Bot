@@ -19,7 +19,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from config import CONFIG
+from config import CONFIG, Roles, Emojis, Colors
 
 logger = logging.getLogger("photon.rules")
 
@@ -51,7 +51,7 @@ def build_embed(text: str) -> discord.Embed:
     embed = discord.Embed(
         title=title[:MAX_TITLE],
         description="\n".join(description).strip()[:MAX_DESCRIPTION] or None,
-        color=CONFIG.colors.primary,
+        color=CONFIG.colors[Colors.PRIMARY],
     )
     for name, body in fields[:MAX_FIELDS]:
         value = "\n".join(body).strip()
@@ -69,10 +69,10 @@ class Rules(commands.Cog):
 
     @app_commands.command(name="rules", description="Post the rules of the server.")
     @app_commands.guild_only()
-    @app_commands.checks.has_role(CONFIG.roles.staff)
+    @app_commands.checks.has_role(CONFIG.roles[Roles.MAINTAINER])
     async def rules(self, interaction: discord.Interaction) -> None:
         try:
-            text = CONFIG.files.rules.read_text(encoding="utf-8").format(rulebooktitle=CONFIG.emojis.rulebooktitle)
+            text = CONFIG.files.rules.read_text(encoding="utf-8").format(rulebooktitle=CONFIG.emojis[Emojis.RULE_BOOK_TITLE])
         except OSError as error:
             logger.error("Could not read %s: %s", CONFIG.files.rules, error)
             await interaction.response.send_message(

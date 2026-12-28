@@ -6,6 +6,7 @@ maintainer role. A maintainer ends it with `/close`, which sends the applicant
 a plain text transcript and deletes the channel.
 """
 
+from functions.logs import _add_log
 import io
 import logging
 import re
@@ -15,7 +16,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from config import CONFIG
+from config import CONFIG, Roles, Categories, Channels, LogTemplates
 
 logger = logging.getLogger("photon.beta")
 
@@ -31,7 +32,7 @@ def _ticket_owner_id(channel: discord.abc.GuildChannel) -> int | None:
     """Return the ID of the member a ticket channel belongs to."""
     if not isinstance(channel, discord.TextChannel):
         return None
-    if channel.category_id != CONFIG.categories.beta:
+    if channel.category_id != CONFIG.categories[Categories.BETA]:
         return None
     match = _OWNER_TAG.search(channel.topic or "")
     return int(match.group(1)) if match else None
@@ -48,13 +49,13 @@ async def _open_ticket(interaction: discord.Interaction) -> None:
         )
         return
 
-    category = guild.get_channel(CONFIG.categories.beta)
-    maintainers = guild.get_role(CONFIG.roles.maintainer)
+    category = guild.get_channel(CONFIG.categories[Categories.BETA])
+    maintainers = guild.get_role(CONFIG.roles[Roles.MAINTAINER])
     if not isinstance(category, discord.CategoryChannel) or maintainers is None:
         logger.error(
             "Beta category %s or maintainer role %s not found in guild %s",
-            CONFIG.categories.beta,
-            CONFIG.roles.maintainer,
+            CONFIG.categories[Categories.BETA],
+            CONFIG.roles[Roles.MAINTAINER],
             guild.id,
         )
         await interaction.followup.send(
@@ -173,7 +174,7 @@ class Beta(commands.Cog):
     )
     @app_commands.describe(title="Text written on the button")
     @app_commands.guild_only()
-    @app_commands.checks.has_role(CONFIG.roles.staff)
+    @app_commands.checks.has_role(CONFIG.roles[Roles.STAFF])
     async def button(self, interaction: discord.Interaction, title: str) -> None:
         await interaction.channel.send(view=ApplyView(title))
         await interaction.response.send_message("Button posted.", ephemeral=True)
@@ -183,7 +184,7 @@ class Beta(commands.Cog):
         description="Close this beta tester application and send its transcript.",
     )
     @app_commands.guild_only()
-    @app_commands.checks.has_role(CONFIG.roles.maintainer)
+    @app_commands.checks.has_role(CONFIG.roles[Roles.MAINTAINER])
     async def close(self, interaction: discord.Interaction) -> None:
         channel = interaction.channel
         owner_id = _ticket_owner_id(channel)
@@ -195,19 +196,25 @@ class Beta(commands.Cog):
 
         await interaction.response.defer(ephemeral=True)
         transcript = await _transcript(channel, interaction.user)
+        file = discord.File(
+            io.BytesIO(transcript), filename=f"{channel.name}.txt"
+        )
         sent = False
         try:
             owner = await self.bot.fetch_user(owner_id)
             await owner.send(
                 f"Your beta tester application on **{channel.guild.name}** has "
                 "been closed. Here is the transcript.",
-                file=discord.File(
-                    io.BytesIO(transcript), filename=f"{channel.name}.txt"
-                ),
+                file=file,
             )
             sent = True
         except (discord.Forbidden, discord.HTTPException) as error:
             logger.warning("Could not send the transcript to %s: %s", owner_id, error)
+
+        try:
+            await _add_log(channel.guild, LogTemplates.BETA_TESTING_APPLICATION_CLOSED, interaction.user.id, file=file)
+        except (discord.Forbidden, discord.HTTPException) as error:
+            logger.warning("Could not send the transcript in logs channel %s: %s", CONFIG.channels[Channels.LOGS], error)
 
         await interaction.followup.send(
             "Closing the application, transcript sent."
