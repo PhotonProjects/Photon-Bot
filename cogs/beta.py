@@ -196,12 +196,12 @@ class Beta(commands.Cog):
 
         await interaction.response.defer(ephemeral=True)
         transcript = await _transcript(channel, interaction.user)
-        file = discord.File(
-            io.BytesIO(transcript), filename=f"{channel.name}.txt"
-        )
         sent = False
         try:
             owner = await self.bot.fetch_user(owner_id)
+            file = discord.File(
+                io.BytesIO(transcript), filename=f"{channel.name}.txt"
+            )
             await owner.send(
                 f"Your beta tester application on **{channel.guild.name}** has "
                 "been closed. Here is the transcript.",
@@ -212,7 +212,10 @@ class Beta(commands.Cog):
             logger.warning("Could not send the transcript to %s: %s", owner_id, error)
 
         try:
-            await _add_log(channel.guild, LogTemplates.BETA_TESTING_APPLICATION_CLOSED, interaction.user.id, file=file)
+            log_file = discord.File(
+                io.BytesIO(transcript), filename=f"{channel.name}.txt"
+            )
+            await _add_log(channel.guild, LogTemplates.BETA_TESTING_APPLICATION_CLOSED, interaction.user.id, file=log_file)
         except (discord.Forbidden, discord.HTTPException) as error:
             logger.warning("Could not send the transcript in logs channel %s: %s", CONFIG.channels[Channels.LOGS], error)
 
