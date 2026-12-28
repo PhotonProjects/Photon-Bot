@@ -8,19 +8,62 @@ later in the middle of a command.
 
 import os
 from pathlib import Path
+import mashumaro.codecs.yaml as yaml_codec
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Dict
 
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent
 
-load_dotenv(ROOT / ".env")
+@dataclass
+class Emojis:
+    rulebooktitle: str
+    plus: str
+    minus: str
 
-_errors: list[str] = []
+@dataclass
+class Channels:
+    welcome: int
 
+@dataclass
+class Categories:
+    beta: int
+
+@dataclass
+class Files:
+    rules: str
+
+    def __init__(self, rules: str):
+        self.rules = Path(rules.format(ROOT))
+        super().__init__()
+
+@dataclass
+class Colors:
+    primary: int
+
+# ---
+
+@dataclass
+class Roles:
+    maintainer: int
+    staff: int
+
+@dataclass
+class Config:
+    main_guild: int
+    emojis: Emojis
+    channels: Channels
+    categories: Categories
+    roles: Roles
+    colors: Colors
+    files: Files
 
 class ConfigError(RuntimeError):
     """Raised when required environment variables are missing or invalid."""
 
+_errors: list[str] = []
 
 def _text(name: str) -> str:
     value = (os.getenv(name) or "").strip()
@@ -28,41 +71,22 @@ def _text(name: str) -> str:
         _errors.append(f"{name} is missing")
     return value
 
+# ---
 
-def _snowflake(name: str) -> int:
-    value = _text(name)
-    if not value:
-        return 0
-    if not value.isdigit():
-        _errors.append(f"{name} must be a Discord ID (digits only), got {value!r}")
-        return 0
-    return int(value)
-
+load_dotenv(ROOT / ".env")
 
 #: Bot token from the Discord developer portal.
 TOKEN = _text("TOKEN")
 
-#: Guild the bot serves. Slash commands are registered on it, so they show up
-#: right away instead of waiting for the global command cache.
-GUILD_ID = _snowflake("GUILD_ID")
-
-#: Role allowed to post the beta tester button and the rule embed.
-STAFF_ROLE_ID = _snowflake("STAFF_ROLE_ID")
-
-#: Role added to every beta tester ticket, and the only one that may close one.
-MAINTAINER_ROLE_ID = _snowflake("MAINTAINER_ROLE_ID")
-
-#: Category the beta tester tickets are created in.
-BETA_CATEGORY_ID = _snowflake("BETA_CATEGORY_ID")
-
-#: Channel the join and leave messages are sent to.
-WELCOME_CHANNEL_ID = _snowflake("WELCOME_CHANNEL_ID")
-
-#: File the rule embed is built from.
-RULES_FILE = ROOT / "rules.md"
-
-#: Photon purple, used by every embed.
-COLOR = 0x8A38F5
+#: Path to yml config file.
+CONFIG_FILE = _text("CONFIG_FILE")
 
 if _errors:
     raise ConfigError("; ".join(_errors))
+
+# ---
+
+with open(CONFIG_FILE, "r", encoding="UTF-8") as f:
+    config = yaml_codec.decode(f, Config)
+
+CONFIG = config

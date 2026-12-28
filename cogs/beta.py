@@ -15,7 +15,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-import config
+from config import CONFIG
 
 logger = logging.getLogger("photon.beta")
 
@@ -31,7 +31,7 @@ def _ticket_owner_id(channel: discord.abc.GuildChannel) -> int | None:
     """Return the ID of the member a ticket channel belongs to."""
     if not isinstance(channel, discord.TextChannel):
         return None
-    if channel.category_id != config.BETA_CATEGORY_ID:
+    if channel.category_id != CONFIG.categories.beta:
         return None
     match = _OWNER_TAG.search(channel.topic or "")
     return int(match.group(1)) if match else None
@@ -48,13 +48,13 @@ async def _open_ticket(interaction: discord.Interaction) -> None:
         )
         return
 
-    category = guild.get_channel(config.BETA_CATEGORY_ID)
-    maintainers = guild.get_role(config.MAINTAINER_ROLE_ID)
+    category = guild.get_channel(CONFIG.categories.beta)
+    maintainers = guild.get_role(CONFIG.roles.maintainer)
     if not isinstance(category, discord.CategoryChannel) or maintainers is None:
         logger.error(
             "Beta category %s or maintainer role %s not found in guild %s",
-            config.BETA_CATEGORY_ID,
-            config.MAINTAINER_ROLE_ID,
+            CONFIG.categories.beta,
+            CONFIG.roles.maintainer,
             guild.id,
         )
         await interaction.followup.send(
@@ -173,7 +173,7 @@ class Beta(commands.Cog):
     )
     @app_commands.describe(title="Text written on the button")
     @app_commands.guild_only()
-    @app_commands.checks.has_role(config.STAFF_ROLE_ID)
+    @app_commands.checks.has_role(CONFIG.roles.staff)
     async def button(self, interaction: discord.Interaction, title: str) -> None:
         await interaction.channel.send(view=ApplyView(title))
         await interaction.response.send_message("Button posted.", ephemeral=True)
@@ -183,7 +183,7 @@ class Beta(commands.Cog):
         description="Close this beta tester application and send its transcript.",
     )
     @app_commands.guild_only()
-    @app_commands.checks.has_role(config.MAINTAINER_ROLE_ID)
+    @app_commands.checks.has_role(CONFIG.roles.maintainer)
     async def close(self, interaction: discord.Interaction) -> None:
         channel = interaction.channel
         owner_id = _ticket_owner_id(channel)

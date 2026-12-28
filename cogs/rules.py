@@ -19,7 +19,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-import config
+from config import CONFIG
 
 logger = logging.getLogger("photon.rules")
 
@@ -51,7 +51,7 @@ def build_embed(text: str) -> discord.Embed:
     embed = discord.Embed(
         title=title[:MAX_TITLE],
         description="\n".join(description).strip()[:MAX_DESCRIPTION] or None,
-        color=config.COLOR,
+        color=CONFIG.colors.primary,
     )
     for name, body in fields[:MAX_FIELDS]:
         value = "\n".join(body).strip()
@@ -67,22 +67,22 @@ class Rules(commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
 
-    @app_commands.command(name="rule", description="Post the rules of the server.")
+    @app_commands.command(name="rules", description="Post the rules of the server.")
     @app_commands.guild_only()
-    @app_commands.checks.has_role(config.STAFF_ROLE_ID)
-    async def rule(self, interaction: discord.Interaction) -> None:
+    @app_commands.checks.has_role(CONFIG.roles.staff)
+    async def rules(self, interaction: discord.Interaction) -> None:
         try:
-            text = config.RULES_FILE.read_text(encoding="utf-8")
+            text = CONFIG.files.rules.read_text(encoding="utf-8").format(rulebooktitle=CONFIG.emojis.rulebooktitle)
         except OSError as error:
-            logger.error("Could not read %s: %s", config.RULES_FILE, error)
+            logger.error("Could not read %s: %s", CONFIG.files.rules, error)
             await interaction.response.send_message(
-                f"`{config.RULES_FILE.name}` could not be read.", ephemeral=True
+                f"`{CONFIG.files.rules.name}` could not be read.", ephemeral=True
             )
             return
         embed = build_embed(text)
         if len(embed) > MAX_TOTAL:
             await interaction.response.send_message(
-                f"`{config.RULES_FILE.name}` is too long for one embed: "
+                f"`{CONFIG.files.rules.name}` is too long for one embed: "
                 f"{len(embed)} characters for a limit of {MAX_TOTAL}.",
                 ephemeral=True,
             )

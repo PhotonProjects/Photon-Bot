@@ -8,7 +8,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-import config
+from config import TOKEN, CONFIG
 from cogs.beta import ApplyView
 
 COGS = ("beta", "rules", "welcome")
@@ -49,10 +49,10 @@ class PhotonBot(commands.Bot):
         # The beta tester button outlives the message it was posted in, so its
         # view has to be registered again on every start.
         self.add_view(ApplyView())
-        guild = discord.Object(id=config.GUILD_ID)
+        guild = discord.Object(id=CONFIG.main_guild)
         self.tree.copy_global_to(guild=guild)
         await self.tree.sync(guild=guild)
-        logger.info("Commands synced to guild %s", config.GUILD_ID)
+        logger.info("Commands synced to guild %s", CONFIG.main_guild)
 
     async def on_ready(self) -> None:
         logger.info("Logged in as %s (ID: %s)", self.user, self.user.id)
@@ -80,7 +80,7 @@ class PhotonBot(commands.Bot):
 def main() -> int:
     bot = PhotonBot()
     try:
-        bot.run(config.TOKEN, log_handler=None)
+        bot.run(TOKEN, log_handler=None)
     except discord.LoginFailure:
         logger.error("Discord refused the token, check TOKEN in the environment")
         return 1

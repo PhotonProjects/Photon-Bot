@@ -1,0 +1,18 @@
+# This is the yml config file of Photon Bot, it is custom made for the server.
+
+main_guild: 1586800170887151799
+emojis:
+  rulebooktitle: "<:rulebooktitle:1586892986216878140>"
+  plus: "<:plus:1586895274423492679>"
+  minus: "<:minus:1586895298410717326>"
+channels: 
+  welcome: 1586837528500109424
+categories:
+  beta: 1586837788471468102
+roles:
+  maintainer: 1586816140070494361
+  staff: 1586816140070494361
+colors:
+  primary: 0x8A38F5
+files:
+  rules: "{}\\static\\rules.md"
