@@ -8,4 +8,4 @@ services:
       - .env
     volumes:
       # Edit the rules without rebuilding the image.
-      - ./rules.md:/bot/rules.md:ro
+      - ./static/rules.md:/bot/rules.md:ro
