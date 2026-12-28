@@ -23,7 +23,7 @@ It is written in **Python** with [discord.py](https://discordpy.readthedocs.io).
 | Join and leave | One short line in the welcome channel when a member joins or leaves. |
 | Beta tester program | `/button` posts a message holding nothing but a button. A member who clicks it gets a private channel in the beta category, seen only by them and the maintainer role. One application per member at a time. |
 | Transcripts | `/close` sends the applicant a plain text transcript of their application in direct messages, then deletes the channel. |
-| Rules | `/rule` posts the rules as an embed, built from `rules.md`. The file is read on every use, so editing the rules needs no restart. |
+| Rules | `/rules` posts the rules as an embed, built from `rules.md`. The file is read on every use, so editing the rules needs no restart. |
 
 Tickets are remembered in the channel topic, so the bot keeps no state of its
 own and can be restarted or moved at any time.
@@ -58,21 +58,42 @@ docker compose up -d --build
 
 ## Configuration
 
-Everything is read from the environment, or from a `.env` file next to
-`bot.py`. All of it is required; the bot refuses to start and names what is
-missing.
+Important values are read from environment, or from a `.env` file next to
+`bot.py`. For other values, they are stored inside a `.yml` config file which is loaded and compared to a dataclass in python to prevent launching with unproper config.
+
+Environment variables:
 
 | Variable | Meaning |
 |---|---|
 | `TOKEN` | Bot token of the application. |
-| `GUILD_ID` | Server the bot serves. Commands are registered on it, so they appear right away. |
-| `STAFF_ROLE_ID` | Role allowed to use `/button` and `/rule`. |
-| `MAINTAINER_ROLE_ID` | Role added to every application channel, and the only one able to use `/close`. |
-| `BETA_CATEGORY_ID` | Category the application channels are created in. |
-| `WELCOME_CHANNEL_ID` | Channel the join and leave messages are sent to. |
+| `CONFIG_FILE` | A path from root to the `.yml` config file. |
 
-To copy an ID, turn on *Settings → Advanced → Developer Mode* in Discord, then
-right click a role, a category or a channel and pick *Copy ID*.
+Config file template:
+
+```yml
+main_guild: 1234567891234567891
+emojis:
+  rulebooktitle: "<:rulebooktitle:1234567891234567891>"
+  plus: "<:plus:1234567891234567891>"
+  minus: "<:minus:1234567891234567891>"
+channels: 
+  welcome: 1234567891234567891
+categories:
+  beta: 1234567891234567891
+roles:
+  maintainer: 1234567891234567891
+  staff: 1234567891234567891
+colors:
+  primary: 0xFFFFFF
+files:
+  rules: "{}\\static\\rules.md"
+```
+> Discord custom emojis are formatted in a special way: `<:name:id>`.
+
+> To change the `.yml` config files keys, you need to update the dataclasses in the `config.py` file.
+
+> To copy an ID, turn on *Settings → Advanced → Developer Mode* in Discord, then
+right click a role, a category, an emoji or a channel and pick *Copy ID*.
 
 ## Commands
 
@@ -80,7 +101,7 @@ right click a role, a category or a channel and pick *Copy ID*.
 |---|---|---|
 | `/button <title>` | `STAFF_ROLE_ID` | Posts a button, labelled with `title`, in the current channel. Clicking it opens an application. |
 | `/close` | `MAINTAINER_ROLE_ID` | Used inside an application channel: sends the transcript to the applicant and deletes the channel. |
-| `/rule` | `STAFF_ROLE_ID` | Posts the rules embed in the current channel. |
+| `/rules` | `STAFF_ROLE_ID` | Posts the rules embed in the current channel. |
 
 ## Editing the rules
 
