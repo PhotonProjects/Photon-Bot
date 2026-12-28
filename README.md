@@ -73,9 +73,9 @@ Config file template:
 ```yml
 main_guild: 1234567891234567891
 emojis:
-  rulebooktitle: "<:rulebooktitle:1234567891234567891>"
-  plus: "<:plus:1234567891234567891>"
-  minus: "<:minus:1234567891234567891>"
+  rulebooktitle: "<:name:1234567891234567891>"
+  plus: "<:name:1234567891234567891>"
+  minus: "<:name:1234567891234567891>"
 channels: 
   welcome: 1234567891234567891
 categories:
@@ -86,7 +86,7 @@ roles:
 colors:
   primary: 0xFFFFFF
 files:
-  rules: "{}\\static\\rules.md"
+  rules: "{}/static/file.txt"
 ```
 > Discord custom emojis are formatted in a special way: `<:name:id>`.
 
