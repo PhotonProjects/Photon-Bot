@@ -15,4 +15,4 @@ roles:
 colors:
   primary: 0x8A38F5
 files:
-  rules: "{}\\static\\rules.md"
+  rules: "{}/static/rules.md"
